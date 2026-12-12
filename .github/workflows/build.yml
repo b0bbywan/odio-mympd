@@ -159,7 +159,7 @@ jobs:
           EOF
           ls -lh "${out}"
 
-      # Named so it stays out of the release's mympd-*-deb pattern.
+      # notes.md rides along but odio-ci keeps Markdown off the assets.
       - name: Upload source
         uses: actions/upload-artifact@v7
         with:
@@ -176,16 +176,16 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
-    uses: b0bbywan/odio-ci/.github/workflows/release.yml@v1.1.0
+    uses: b0bbywan/odio-ci/.github/workflows/release.yml@v1.2.0
     with:
-      artifact_pattern: mympd-*-deb
+      artifact_pattern: mympd-*
     secrets:
       apt_repo_token: ${{ secrets.APT_REPO_TOKEN }}
 
-  # The reusable release only attaches .debs. Uploading afterwards rules out
-  # immutable releases for this repo, as in odio-upmpdcli.
-  attach-source:
-    name: Attach source
+  # The source tarball goes on the release with the .debs; only the notes are
+  # set here, as they stay editable on an immutable release.
+  source-notes:
+    name: Add the source to the release notes
     needs: release
     runs-on: ubuntu-latest
     permissions:
@@ -199,13 +199,12 @@ jobs:
 
       # Appends to the generated notes; skipped on a rerun so the section is
       # not duplicated.
-      - name: Attach source and add it to the release notes
+      - name: Add the source to the release notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh release upload "${GITHUB_REF_NAME}" dist/*.tar.gz --clobber
           body="$(gh release view "${GITHUB_REF_NAME}" --json body --jq .body)"
           if ! grep -q '^## Source$' <<<"${body}"; then
             printf '%s\n\n%s\n' "${body}" "$(cat dist/notes.md)" > body.md
