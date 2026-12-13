@@ -11,7 +11,7 @@ the `.deb` artifacts with the matching source archive as a GitHub Release.
 ## Architectures
 
 - `amd64` (Debian trixie)
-- `arm64` (Raspberry Pi OS)
+- `arm64` (Debian trixie)
 - `armhf` (Raspberry Pi OS)
 
 ## Releasing

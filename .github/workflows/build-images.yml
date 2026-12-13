@@ -20,20 +20,22 @@ jobs:
     name: Build ${{ matrix.arch }} image
     runs-on: ${{ matrix.runner }}
 
+    # Bases from b0bbywan/odio-ci images/pins.env (v1.3.0): trixie, and a
+    # Raspberry Pi OS rootfs for armhf only, pinned by index digest.
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: amd64
-            base: debian:trixie
+            base: debian:trixie-slim
             platform: linux/amd64
             runner: ubuntu-latest
           - arch: arm64
-            base: vascoguita/raspios:arm64
+            base: debian:trixie-slim
             platform: linux/arm64
             runner: ubuntu-24.04-arm
           - arch: armhf
-            base: vascoguita/raspios:armhf
+            base: vascoguita/raspios:armhf-trixie-2026-10-06@sha256:ed54fb40af4933b19225c3aff46efb588df7184fde55df76ba76e896d994a353
             platform: linux/arm/v7
             runner: ubuntu-latest
 
